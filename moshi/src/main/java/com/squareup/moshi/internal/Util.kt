@@ -547,7 +547,7 @@ public fun missingProperty(
   jsonName: String?,
   reader: JsonReader,
 ): JsonDataException {
-  val path = reader.path
+  val path = reader.previousValuePath
   val message =
     if (jsonName == propertyName) {
       "Required value '$propertyName' missing at $path"

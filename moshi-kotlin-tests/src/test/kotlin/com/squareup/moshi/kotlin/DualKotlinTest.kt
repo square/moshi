@@ -56,6 +56,32 @@ class DualKotlinTest {
   @JsonClass(generateAdapter = true) class RequiredValueAbsent(var a: Int = 3, var b: Int)
 
   @Test
+  fun requiredValueAbsentInArray() {
+    val jsonAdapter = moshi.adapter<List<RequiredValueAbsent>>()
+
+    try {
+      // language=JSON
+      jsonAdapter.fromJson("""[{"a":4,"b":5},{"a":4}]""")
+      fail()
+    } catch (expected: JsonDataException) {
+      assertThat(expected).hasMessageThat().isEqualTo("Required value 'b' missing at $[1]")
+    }
+  }
+
+  @Test
+  fun requiredValueAbsentInNestedArray() {
+    val jsonAdapter = moshi.adapter<Map<String, List<RequiredValueAbsent>>>()
+
+    try {
+      // language=JSON
+      jsonAdapter.fromJson("""{"values":[{"b":5},{"a":4},{"b":6}]}""")
+      fail()
+    } catch (expected: JsonDataException) {
+      assertThat(expected).hasMessageThat().isEqualTo("Required value 'b' missing at $.values[1]")
+    }
+  }
+
+  @Test
   fun requiredValueWithDifferentJsonNameAbsent() {
     val jsonAdapter = moshi.adapter<RequiredValueWithDifferentJsonNameAbsent>()
 

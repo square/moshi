@@ -262,6 +262,19 @@ public final class RecordsTest {
   }
 
   @Test
+  public void absentPrimitiveInArrayFails() throws IOException {
+    var adapter =
+        moshi.<List<AbsentValues>>adapter(
+            Types.newParameterizedType(List.class, AbsentValues.class));
+    try {
+      adapter.fromJson("[{\"s\":\"\",\"i\":1},{\"s\":\"\"}]");
+      fail();
+    } catch (JsonDataException expected) {
+      assertThat(expected).hasMessageThat().isEqualTo("Required value 'i' missing at $[1]");
+    }
+  }
+
+  @Test
   public void nullPrimitiveFails() throws IOException {
     var adapter = moshi.adapter(AbsentValues.class);
     try {
