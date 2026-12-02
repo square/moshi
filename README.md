@@ -1115,6 +1115,18 @@ If your Kotlin class has a superclass, it must also be a Kotlin class. Neither r
 support Kotlin types with Java supertypes or Java types with Kotlin supertypes. If you need to
 convert such classes to JSON you must create a custom type adapter.
 
+Moshi ignores a read-only Kotlin property when it has no matching primary constructor parameter.
+For example:
+
+```kotlin
+data class Example(val first: String = "default") {
+  val second: String = "default"
+}
+```
+
+Encoding `Example()` produces `{"first":"default"}`. When decoding, Moshi passes `first` to
+the constructor and leaves `second` at its initializer value.
+
 The JSON encoding of Kotlin types is the same whether using reflection or codegen. Prefer codegen
 for better performance and to avoid the `kotlin-reflect` dependency; prefer reflection to convert
 both private and protected properties. If you have configured both, generated adapters will be used
