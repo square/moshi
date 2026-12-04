@@ -15,7 +15,9 @@
  */
 package com.squareup.moshi.kotlin.reflect
 
+import com.squareup.moshi.internal.uncheckedCause
 import java.lang.reflect.Field
+import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.lang.reflect.Type
 import kotlin.metadata.KmClass
@@ -164,7 +166,11 @@ internal data class KtConstructor(val type: Class<*>, val kmExecutable: KmExecut
     }
 
     @Suppress("UNCHECKED_CAST")
-    return kmExecutable.newInstance(arguments.toTypedArray(), masks) as R
+    return try {
+      kmExecutable.newInstance(arguments.toTypedArray(), masks) as R
+    } catch (e: InvocationTargetException) {
+      throw e.uncheckedCause() ?: e
+    }
   }
 
   companion object {
