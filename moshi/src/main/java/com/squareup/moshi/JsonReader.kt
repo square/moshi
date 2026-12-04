@@ -16,6 +16,7 @@
 package com.squareup.moshi
 
 import com.squareup.moshi.`-JsonUtf8Writer`.Companion.string
+import com.squareup.moshi.internal.JsonScope
 import com.squareup.moshi.internal.JsonScope.getPath
 import javax.annotation.CheckReturnValue
 import okio.Buffer
@@ -516,6 +517,26 @@ public sealed class JsonReader : Closeable {
   @get:CheckReturnValue
   public val path: String
     get() = getPath(stackSize, scopes, pathNames, pathIndices)
+
+  /**
+   * Returns a [JsonPath](http://goessner.net/articles/JsonPath/) to the value that was most
+   * recently consumed. Unlike [path], this doesn't point past an array element that was just
+   * closed.
+   */
+  internal val previousValuePath: String
+    get() {
+      val top = stackSize - 1
+      if (
+        top < 0 ||
+          (scopes[top] != JsonScope.EMPTY_ARRAY && scopes[top] != JsonScope.NONEMPTY_ARRAY) ||
+          pathIndices[top] == 0
+      ) {
+        return path
+      }
+      val indices = pathIndices.copyOf(stackSize)
+      indices[top]--
+      return getPath(stackSize, scopes, pathNames, indices)
+    }
 
   /** Returns the tag value for the given class key. */
   @CheckReturnValue
