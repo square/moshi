@@ -147,6 +147,36 @@ public final class MapJsonAdapterTest {
     }
   }
 
+  @Test
+  public void duplicatesAfterNullAreForbidden() throws Exception {
+    try {
+      fromJson(String.class, Boolean.class, "{\"a\":null,\"a\":true}");
+      fail();
+    } catch (JsonDataException expected) {
+      assertThat(expected)
+          .hasMessageThat()
+          .isEqualTo("Map key 'a' has multiple values at path $.a: null and true");
+    }
+  }
+
+  @Test
+  public void duplicateNullsAreForbidden() throws Exception {
+    try {
+      fromJson(String.class, Boolean.class, "{\"a\":null,\"a\":null}");
+      fail();
+    } catch (JsonDataException expected) {
+      assertThat(expected)
+          .hasMessageThat()
+          .isEqualTo("Map key 'a' has multiple values at path $.a: null and null");
+    }
+  }
+
+  @Test
+  public void distinctNullValuesAreAllowed() throws Exception {
+    Map<String, Boolean> result = fromJson(String.class, Boolean.class, "{\"a\":null,\"b\":null}");
+    assertThat(result).containsExactly("a", null, "b", null);
+  }
+
   /** This leans on {@code promoteNameToValue} to do the heavy lifting. */
   @Test
   public void mapWithNonStringKeys() throws Exception {

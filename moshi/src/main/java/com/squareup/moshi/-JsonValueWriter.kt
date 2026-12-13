@@ -251,9 +251,10 @@ internal class `-JsonValueWriter` : JsonWriter() {
         if (newTop != null || serializeNulls) {
           // Our maps always have string keys and object values.
           @Suppress("UNCHECKED_CAST") val map = stack[stackSize - 1] as MutableMap<String, Any?>
+          val sizeBefore = map.size
           // Safe to assume not null as this is single-threaded and smartcast just can't handle it
           val replaced = map.put(knownNotNull(deferredName), newTop)
-          require(replaced == null) {
+          require(map.size != sizeBefore) {
             "Map key '$deferredName' has multiple values at path $path: $replaced and $newTop"
           }
         }

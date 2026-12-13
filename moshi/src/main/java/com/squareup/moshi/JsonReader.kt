@@ -462,8 +462,9 @@ public sealed class JsonReader : Closeable {
           while (hasNext()) {
             val name = nextName()
             val value = readJsonValue()
+            val sizeBefore = size
             val replaced = put(name, value)
-            if (replaced != null) {
+            if (size == sizeBefore) {
               throw JsonDataException(
                 "Map key '$name' has multiple values at path $path: $replaced and $value"
               )

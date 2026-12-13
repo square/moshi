@@ -56,8 +56,9 @@ internal class MapJsonAdapter<K, V>(moshi: Moshi, keyType: Type, valueType: Type
       val name =
         keyAdapter.fromJson(reader) ?: throw JsonDataException("Map key is null at ${reader.path}")
       val value = valueAdapter.fromJson(reader)
+      val sizeBefore = result.size
       val replaced = result.put(name, value)
-      if (replaced != null) {
+      if (result.size == sizeBefore) {
         throw JsonDataException(
           "Map key '$name' has multiple values at path ${reader.path}: $replaced and $value"
         )

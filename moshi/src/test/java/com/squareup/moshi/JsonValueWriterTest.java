@@ -80,6 +80,60 @@ public final class JsonValueWriterTest {
   }
 
   @Test
+  public void repeatedNameAfterNullThrows() throws IOException {
+    JsonWriter writer = jsonValueWriter();
+    writer.setSerializeNulls(true);
+    writer.beginObject();
+    writer.name("a").nullValue();
+    try {
+      writer.name("a").value(true);
+      fail();
+    } catch (IllegalArgumentException expected) {
+      assertThat(expected)
+          .hasMessageThat()
+          .isEqualTo("Map key 'a' has multiple values at path $.a: null and true");
+    }
+  }
+
+  @Test
+  public void repeatedNullNameThrows() throws IOException {
+    JsonWriter writer = jsonValueWriter();
+    writer.setSerializeNulls(true);
+    writer.beginObject();
+    writer.name("a").nullValue();
+    try {
+      writer.name("a").nullValue();
+      fail();
+    } catch (IllegalArgumentException expected) {
+      assertThat(expected)
+          .hasMessageThat()
+          .isEqualTo("Map key 'a' has multiple values at path $.a: null and null");
+    }
+  }
+
+  @Test
+  public void distinctNullNamesAreAllowed() throws IOException {
+    JsonWriter writer = jsonValueWriter();
+    writer.setSerializeNulls(true);
+    writer.beginObject();
+    writer.name("a").nullValue();
+    writer.name("b").nullValue();
+    writer.endObject();
+    assertThat((Map<?, ?>) root(writer)).containsExactly("a", null, "b", null);
+  }
+
+  @Test
+  public void omittedNullNamesMayBeRepeated() throws IOException {
+    JsonWriter writer = jsonValueWriter();
+    writer.beginObject();
+    writer.name("a").nullValue();
+    writer.name("a").value(true);
+    writer.name("a").nullValue();
+    writer.endObject();
+    assertThat((Map<?, ?>) root(writer)).containsExactly("a", true);
+  }
+
+  @Test
   public void valueLongEmitsLong() throws Exception {
     JsonWriter writer = jsonValueWriter();
     writer.beginArray();

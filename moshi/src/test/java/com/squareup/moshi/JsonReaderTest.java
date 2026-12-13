@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import okio.BufferedSource;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -1008,6 +1009,36 @@ public final class JsonReaderTest {
     JsonReader reader = newReader("{\"hello\": \"world\"}");
     Object value = reader.readJsonValue();
     assertThat(value).isEqualTo(Collections.singletonMap("hello", "world"));
+  }
+
+  @Test
+  public void readJsonValueRejectsDuplicatesAfterNull() throws IOException {
+    try {
+      newReader("{\"a\":null,\"a\":true}").readJsonValue();
+      fail();
+    } catch (JsonDataException expected) {
+      assertThat(expected)
+          .hasMessageThat()
+          .isEqualTo("Map key 'a' has multiple values at path $.a: null and true");
+    }
+  }
+
+  @Test
+  public void readJsonValueRejectsDuplicateNulls() throws IOException {
+    try {
+      newReader("{\"a\":null,\"a\":null}").readJsonValue();
+      fail();
+    } catch (JsonDataException expected) {
+      assertThat(expected)
+          .hasMessageThat()
+          .isEqualTo("Map key 'a' has multiple values at path $.a: null and null");
+    }
+  }
+
+  @Test
+  public void readJsonValueAllowsDistinctNullValues() throws IOException {
+    JsonReader reader = newReader("{\"a\":null,\"b\":null}");
+    assertThat((Map<?, ?>) reader.readJsonValue()).containsExactly("a", null, "b", null);
   }
 
   @Test
