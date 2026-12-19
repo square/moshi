@@ -27,6 +27,7 @@ import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlin.annotation.AnnotationRetention.RUNTIME
 import org.intellij.lang.annotations.Language
+import org.junit.Assert.assertThrows
 import org.junit.Assert.fail
 import org.junit.Test
 
@@ -39,6 +40,22 @@ class DualKotlinTest {
       // gracefully fall back to the KotlinJsonAdapter. This allows us to easily test both.
       .addLast(KotlinJsonAdapterFactory())
       .build()
+
+  @Test
+  fun constructorException() {
+    val adapter = moshi.adapter<ValidatedCount>()
+    for (json in listOf("{}", """{"count":-1}""")) {
+      val exception = assertThrows(JsonDataException::class.java) { adapter.fromJson(json) }
+      assertThat(exception).hasMessageThat().isEqualTo("negative count")
+    }
+  }
+
+  @JsonClass(generateAdapter = true)
+  class ValidatedCount(val count: Int = -1) {
+    init {
+      if (count < 0) throw JsonDataException("negative count")
+    }
+  }
 
   @Test
   fun requiredValueAbsent() {

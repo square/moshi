@@ -43,6 +43,7 @@ import com.squareup.moshi.kotlin.codegen.api.FromJsonComponent.ParameterOnly
 import com.squareup.moshi.kotlin.codegen.api.FromJsonComponent.ParameterProperty
 import com.squareup.moshi.kotlin.codegen.api.FromJsonComponent.PropertyOnly
 import java.lang.reflect.Constructor
+import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Type
 import org.objectweb.asm.Type as AsmType
 
@@ -523,10 +524,6 @@ public class AdapterGenerator(
         CodeBlock.of("return·")
       }
 
-    // Used to indicate we're in an if-block that's assigning our result value and
-    // needs to be closed with endControlFlow
-    var closeNextControlFlowInAssignment = false
-
     if (useDefaultsConstructor) {
       if (target.isValueClass) {
         // Special case for value classes with defaults
@@ -590,7 +587,6 @@ public class AdapterGenerator(
         }
         result.addCode("\n»)\n")
         result.nextControlFlow("else")
-        closeNextControlFlowInAssignment = true
 
         classBuilder.addProperty(constructorProperty)
         result.addComment("Reflectively invoke the synthetic defaults constructor")
@@ -621,6 +617,7 @@ public class AdapterGenerator(
             .initializer(initializerBlock)
             .build()
         result.addCode("%L", localConstructorProperty)
+        result.beginControlFlow("try")
         result.addCode("«%L%N.newInstance(", returnOrResultAssignment, localConstructorProperty)
       }
     } else {
@@ -669,9 +666,16 @@ public class AdapterGenerator(
 
     result.addCode("\n»)\n")
 
-    // Close the result assignment control flow, if any
-    if (closeNextControlFlowInAssignment) {
-      result.endControlFlow()
+    if (useDefaultsConstructor) {
+      val exception = nameAllocator.newName("e")
+      result.nextControlFlow("catch (%N: %T)", exception, InvocationTargetException::class)
+      result.addStatement(
+        "throw %1N.%2M() ?: %1N",
+        exception,
+        MemberName(MOSHI_UTIL_PACKAGE, "uncheckedCause"),
+      )
+      result.endControlFlow() // try/catch
+      result.endControlFlow() // else: missing default arguments
     }
 
     // Assign properties not present in the constructor.

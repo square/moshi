@@ -155,12 +155,15 @@ public val Class<*>.isPlatformType: Boolean
       name.startsWith("scala."))
   }
 
+/** The unchecked exception thrown by the invoked code, if any. */
+public fun InvocationTargetException.uncheckedCause(): Throwable? {
+  val cause = targetException
+  return if (cause is RuntimeException || cause is Error) cause else null
+}
+
 /** Throws the cause of `e`, wrapping it if it is checked. */
 internal fun InvocationTargetException.rethrowCause(): RuntimeException {
-  val cause = targetException
-  if (cause is RuntimeException) throw cause
-  if (cause is Error) throw cause
-  throw RuntimeException(cause)
+  throw uncheckedCause() ?: RuntimeException(targetException)
 }
 
 /**
