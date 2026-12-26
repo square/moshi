@@ -95,7 +95,7 @@ internal object StandardJsonAdapters : JsonAdapter.Factory {
     object : JsonAdapter<Char>() {
       override fun fromJson(reader: JsonReader): Char {
         val value = reader.nextString()
-        if (value.length > 1) {
+        if (value.length != 1) {
           throw JsonDataException(ERROR_FORMAT.format("a char", "\"$value\"", reader.path))
         }
         return value[0]
