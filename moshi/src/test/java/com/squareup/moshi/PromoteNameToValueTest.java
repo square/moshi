@@ -322,6 +322,44 @@ public final class PromoteNameToValueTest {
   }
 
   @Test
+  public void writerNullStringValue() throws Exception {
+    JsonWriter writer = factory.newWriter();
+    writer.beginObject();
+    writer.promoteValueToName();
+    try {
+      writer.value((String) null);
+      fail();
+    } catch (IllegalStateException e) {
+      assertThat(e)
+          .hasMessageThat()
+          .isEqualTo("null cannot be used as a map key in JSON at path $.");
+    }
+    writer.value("a");
+    writer.value(1);
+    writer.endObject();
+    assertThat(factory.json()).isEqualTo("{\"a\":1}");
+  }
+
+  @Test
+  public void writerNullBooleanValue() throws Exception {
+    JsonWriter writer = factory.newWriter();
+    writer.beginObject();
+    writer.promoteValueToName();
+    try {
+      writer.value((Boolean) null);
+      fail();
+    } catch (IllegalStateException e) {
+      assertThat(e)
+          .hasMessageThat()
+          .isEqualTo("null cannot be used as a map key in JSON at path $.");
+    }
+    writer.value("a");
+    writer.value(1);
+    writer.endObject();
+    assertThat(factory.json()).isEqualTo("{\"a\":1}");
+  }
+
+  @Test
   public void writerMultipleValueObject() throws Exception {
     JsonWriter writer = factory.newWriter();
     writer.beginObject();
