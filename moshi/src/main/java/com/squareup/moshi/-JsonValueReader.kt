@@ -249,6 +249,8 @@ internal class `-JsonValueReader` : JsonReader {
               BigDecimal(peeked).longValueExact()
             } catch (_: NumberFormatException) {
               throw typeMismatch(peeked, Token.NUMBER)
+            } catch (_: ArithmeticException) {
+              throw typeMismatch(peeked, Token.NUMBER)
             }
           }
 
@@ -270,6 +272,8 @@ internal class `-JsonValueReader` : JsonReader {
             try {
               BigDecimal(peeked).intValueExact()
             } catch (_: NumberFormatException) {
+              throw typeMismatch(peeked, Token.NUMBER)
+            } catch (_: ArithmeticException) {
               throw typeMismatch(peeked, Token.NUMBER)
             }
           }
