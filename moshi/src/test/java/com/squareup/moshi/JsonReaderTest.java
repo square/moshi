@@ -984,6 +984,32 @@ public final class JsonReaderTest {
   }
 
   @Test
+  public void intMismatchWithFractionalStringDoesNotAdvance() throws Exception {
+    JsonReader reader = newReader("[\"1.5\"]");
+    reader.beginArray();
+    try {
+      reader.nextInt();
+      fail();
+    } catch (JsonDataException expected) {
+    }
+    assertThat(reader.nextString()).isEqualTo("1.5");
+    reader.endArray();
+  }
+
+  @Test
+  public void longMismatchWithFractionalStringDoesNotAdvance() throws Exception {
+    JsonReader reader = newReader("[\"1.5\"]");
+    reader.beginArray();
+    try {
+      reader.nextLong();
+      fail();
+    } catch (JsonDataException expected) {
+    }
+    assertThat(reader.nextString()).isEqualTo("1.5");
+    reader.endArray();
+  }
+
+  @Test
   public void doubleMismatchWithStringDoesNotAdvance() throws Exception {
     JsonReader reader = newReader("[\"a\"]");
     reader.beginArray();
