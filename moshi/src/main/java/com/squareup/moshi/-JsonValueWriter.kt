@@ -116,9 +116,12 @@ internal class `-JsonValueWriter` : JsonWriter() {
   }
 
   override fun value(value: String?): JsonWriter {
+    if (value == null) {
+      return nullValue()
+    }
     if (promoteValueToName) {
       promoteValueToName = false
-      return name(value!!)
+      return name(value)
     }
     add(value)
     pathIndices[stackSize - 1]++
@@ -140,10 +143,10 @@ internal class `-JsonValueWriter` : JsonWriter() {
   }
 
   override fun value(value: Boolean?): JsonWriter {
-    check(!promoteValueToName) { "Boolean cannot be used as a map key in JSON at path $path" }
-    add(value)
-    pathIndices[stackSize - 1]++
-    return this
+    if (value == null) {
+      return nullValue()
+    }
+    return value(value)
   }
 
   override fun value(value: Double): JsonWriter {
