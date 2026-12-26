@@ -214,6 +214,13 @@ public final class MoshiTest {
       assertThat(expected).hasMessageThat().isEqualTo("Expected a char but was \"ab\" at path $");
     }
 
+    try {
+      adapter.fromJson("\"\"");
+      fail();
+    } catch (JsonDataException expected) {
+      assertThat(expected).hasMessageThat().isEqualTo("Expected a char but was \"\" at path $");
+    }
+
     // Nulls not allowed for char.class
     try {
       adapter.fromJson("null");
