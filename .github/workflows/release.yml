@@ -28,7 +28,7 @@ jobs:
         uses: ffurrer2/extract-release-notes@v3.1.0
 
       - name: Create release
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@v3.1.1
         with:
           body: ${{ steps.release_notes.outputs.release_notes }}
         env:
