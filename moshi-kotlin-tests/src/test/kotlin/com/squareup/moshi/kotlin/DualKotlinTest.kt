@@ -56,6 +56,25 @@ class DualKotlinTest {
   @JsonClass(generateAdapter = true) class RequiredValueAbsent(var a: Int = 3, var b: Int)
 
   @Test
+  fun nonNullConstructorParameterUsesDefaultOnlyWhenAbsent() {
+    val jsonAdapter = moshi.adapter<HasDefaultValue>()
+
+    // language=JSON
+    val decoded = jsonAdapter.fromJson("{}")
+    assertThat(decoded.a).isEqualTo("default")
+
+    try {
+      // language=JSON
+      jsonAdapter.fromJson("""{"a":null}""")
+      fail()
+    } catch (expected: JsonDataException) {
+      assertThat(expected).hasMessageThat().isEqualTo("Non-null value 'a' was null at \$.a")
+    }
+  }
+
+  @JsonClass(generateAdapter = true) class HasDefaultValue(val a: String = "default")
+
+  @Test
   fun requiredValueWithDifferentJsonNameAbsent() {
     val jsonAdapter = moshi.adapter<RequiredValueWithDifferentJsonNameAbsent>()
 
